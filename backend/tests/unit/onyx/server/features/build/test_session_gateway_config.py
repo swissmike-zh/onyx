@@ -21,6 +21,12 @@ from onyx.server.features.build.session.manager import SessionManager
 from onyx.server.manage.llm.models import LLMProviderView, ModelConfigurationView
 
 
+@pytest.fixture(autouse=True)
+def _identity_api_url_resolution(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep unit tests off the network: resolve_sandbox_api_url probes /health."""
+    monkeypatch.setattr(llm_config, "resolve_sandbox_api_url", lambda url: url)
+
+
 def _model(
     name: str,
     *,

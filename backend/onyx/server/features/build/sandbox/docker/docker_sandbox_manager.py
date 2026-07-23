@@ -134,7 +134,7 @@ from onyx.server.features.build.sandbox.util.agent_instructions import (
     generate_agent_instructions,
 )
 from onyx.server.features.build.sandbox.util.api_url_check import (
-    validate_sandbox_api_url,
+    resolve_sandbox_api_url,
 )
 from onyx.server.features.build.sandbox.util.opencode_config import (
     build_opencode_base_config,
@@ -809,7 +809,6 @@ class DockerSandboxManager(SandboxManager):
             raise ValueError(
                 "SANDBOX_API_SERVER_URL must be set for Docker sandbox provisioning."
             )
-        validate_sandbox_api_url(SANDBOX_API_SERVER_URL)
 
         logger.info(
             "Provisioning Docker sandbox %s for user %s, tenant %s.",
@@ -962,7 +961,7 @@ class DockerSandboxManager(SandboxManager):
             tenant_id=tenant_id,
             image=self._image,
             onyx_pat=onyx_pat,
-            api_server_url=SANDBOX_API_SERVER_URL,
+            api_server_url=resolve_sandbox_api_url(SANDBOX_API_SERVER_URL),
             network=self._network_name,
             volume_name=volume_name,
             memory_limit=self._memory_limit,

@@ -127,7 +127,7 @@ from onyx.server.features.build.sandbox.util.agent_instructions import (
     generate_agent_instructions,
 )
 from onyx.server.features.build.sandbox.util.api_url_check import (
-    validate_sandbox_api_url,
+    resolve_sandbox_api_url,
 )
 from onyx.server.features.build.sandbox.util.opencode_config import (
     build_opencode_base_config,
@@ -520,6 +520,8 @@ class KubernetesSandboxManager(SandboxManager):
         - the opencode-auth secretKeyRef env (the Secret name is per-pod)
         - the push public key on the sidecar (derived from the api-server's
           private key, so it's never in the chart; sidecar only)
+        - ONYX_SERVER_URL, overridden with the evidence-resolved API base so
+          a configured URL missing its ingress path prefix self-corrects
         """
         spec.host_aliases = [
             client.V1HostAlias(ip=self._resolve_proxy_ip(), hostnames=[_PROXY_ALIAS])
@@ -527,6 +529,11 @@ class KubernetesSandboxManager(SandboxManager):
 
         secret_name = self._get_opencode_secret_name(sandbox_id)
         sandbox_container = self._require_container(spec, _SANDBOX_CONTAINER_NAME)
+        if SANDBOX_API_SERVER_URL:
+            resolved_api_url = resolve_sandbox_api_url(SANDBOX_API_SERVER_URL)
+            for env_var in sandbox_container.env or []:
+                if env_var.name == "ONYX_SERVER_URL":
+                    env_var.value = resolved_api_url
         sandbox_container.env = list(sandbox_container.env or []) + [
             client.V1EnvVar(
                 name=OPENCODE_SERVER_PASSWORD,
@@ -1036,7 +1043,6 @@ class KubernetesSandboxManager(SandboxManager):
             raise ValueError(
                 "SANDBOX_API_SERVER_URL must be set for Kubernetes sandbox provisioning"
             )
-        validate_sandbox_api_url(SANDBOX_API_SERVER_URL)
         if not SANDBOX_PROXY_HOST:
             raise ValueError(
                 "SANDBOX_PROXY_HOST must be set for Kubernetes sandbox provisioning"

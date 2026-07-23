@@ -14,6 +14,9 @@ from onyx.server.features.build.sandbox.models import (
     GatewayModelConfig,
     LLMProviderConfig,
 )
+from onyx.server.features.build.sandbox.util.api_url_check import (
+    resolve_sandbox_api_url,
+)
 from onyx.server.gateway.configs import GATEWAY_PATH_PREFIX
 from onyx.server.manage.llm.models import LLMProviderView
 from onyx.utils.logger import setup_logger
@@ -162,7 +165,7 @@ def build_onyx_gateway_config(
             )
         )
 
-    api_root = SANDBOX_API_SERVER_URL.rstrip("/")
+    api_root = resolve_sandbox_api_url(SANDBOX_API_SERVER_URL).rstrip("/")
     api_base = f"{api_root}{GATEWAY_PATH_PREFIX}/v1"
     default_provider_id, default_model_name = default_selection
     return LLMProviderConfig(

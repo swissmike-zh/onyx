@@ -42,7 +42,7 @@ _SBX = UUID("12345678-1234-1234-1234-1234567890ab")
 def _skip_api_url_probe(monkeypatch: pytest.MonkeyPatch) -> None:
     """The provision-time SANDBOX_API_SERVER_URL probe makes a real HTTP call;
     unit tests must never hit the network."""
-    monkeypatch.setattr(dsm, "validate_sandbox_api_url", lambda *_: None)
+    monkeypatch.setattr(dsm, "resolve_sandbox_api_url", lambda url: url)
 
 
 def _bare_manager() -> DockerSandboxManager:

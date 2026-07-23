@@ -78,7 +78,7 @@ def _skip_api_url_probe(monkeypatch: pytest.MonkeyPatch) -> None:
     unit tests must never hit the network."""
     import onyx.server.features.build.sandbox.kubernetes.kubernetes_sandbox_manager as ksm
 
-    monkeypatch.setattr(ksm, "validate_sandbox_api_url", lambda *_: None)
+    monkeypatch.setattr(ksm, "resolve_sandbox_api_url", lambda url: url)
 
 
 @pytest.fixture(autouse=True)
